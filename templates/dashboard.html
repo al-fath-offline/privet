@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Private Gallery - Modern Gallery</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Light Theme (Default) */
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8F9FA;
+            --bg-card: #FFFFFF;
+            --text-primary: #1A1A1A;
+            --text-secondary: #6C757D;
+            --text-muted: #ADB5BD;
+            --accent: #4F46E5;
+            --accent-hover: #4338CA;
+            --border: #E9ECEF;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-primary: #0A0C10;
+            --bg-secondary: #14161C;
+            --bg-card: #1A1D24;
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --accent: #818CF8;
+            --accent-hover: #A5B4FC;
+            --border: #2D3748;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.6rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .search-bar {
+            position: relative;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* User Menu */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .user-menu-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            min-width: 180px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            flex-direction: column;
+            z-index: 101;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.active {
+            display: flex;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            border: none;
+            background: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-secondary);
+            color: var(--accent);
+        }
+
+        .dropdown-item.logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Upload FAB */
+        .fab-upload {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s;
+            z-index: 90;
+        }
+
+        .fab-upload:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .fab-upload i {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* Masonry Grid */
+        .masonry-grid {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+
+        /* Gallery Items */
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Media Container */
+        .media-wrapper {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: var(--bg-secondary);
+        }
+
+        .media-wrapper img,
+        .media-wrapper video {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .media-wrapper img,
+        .gallery-item:hover .media-wrapper video {
+            transform: scale(1.03);
+        }
+
+        .play-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* File Icon Container */
+        .file-container {
+            padding: 2rem;
+            text-align: center;
+            background: var(--bg-secondary);
+        }
+
+        .file-container i {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .file-container p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+
+        /* Text Content */
+        .text-preview {
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+        }
+
+        .text-preview i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .text-preview p {
+            margin-top: 0.5rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* Card Footer */
+        .card-footer {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .user-info i {
+            color: var(--accent);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .action-buttons button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            font-size: 1rem;
+            padding: 0.25rem;
+        }
+
+        .action-buttons button:hover {
+            color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .action-buttons .delete-btn:hover {
+            color: var(--error);
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, var(--border) 25%, var(--bg-secondary) 50%, var(--border) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .skeleton-media {
+            height: 250px;
+            background: var(--border);
+        }
+
+        .skeleton-footer {
+            padding: 1rem;
+            background: var(--bg-card);
+        }
+
+        .skeleton-text {
+            height: 20px;
+            background: var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Full Image Modal */
+        .modal-full {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+            padding: 1rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            max-width: 95vw;
+            max-height: 95vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .modal-content video {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 12px;
+        }
+
+        .close-modal {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+
+        .close-modal:hover {
+            background: var(--error);
+            transform: rotate(90deg);
+        }
+
+        /* Upload Modal */
+        .upload-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .upload-panel {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .upload-panel h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .upload-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .upload-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .drag-area {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+        }
+
+        .drag-area.drag-over {
+            border-color: var(--accent);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .drag-area i {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .drag-area p {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .drag-area small {
+            color: var(--text-secondary);
+        }
+
+        .file-preview-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .file-preview-card i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .file-preview-info {
+            flex: 1;
+        }
+
+        .file-preview-info div:first-child {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-preview-info small {
+            color: var(--text-muted);
+        }
+
+        .upload-button {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cancel-button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .cancel-button:hover {
+            background: var(--border);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1002;
+            animation: slideUp 0.3s;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            
+            .search-bar {
+                max-width: 150px;
+            }
+
+            .search-bar input {
+                padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+                font-size: 0.85rem;
+            }
+            
+            .fab-upload {
+                bottom: 1rem;
+                right: 1rem;
+                width: 48px;
+                height: 48px;
+            }
+            
+            .masonry-grid {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+
+            .upload-panel {
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+
+            .upload-panel h3 {
+                font-size: 1.25rem;
+            }
+
+            .user-menu-btn span {
+                display: none;
+            }
+
+            .modal-full {
+                padding: 0.5rem;
+            }
+
+            .close-modal {
+                top: 10px;
+                right: 10px;
+                width: 45px;
+                height: 45px;
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-left {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-bar {
+                max-width: 100%;
+                flex: 1;
+            }
+
+            .logo {
+                font-size: 1.25rem;
+            }
+
+            .upload-tabs {
+                margin-bottom: 1rem;
+            }
+
+            .upload-tab {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .drag-area {
+                padding: 2rem 1rem;
+            }
+
+            .drag-area i {
+                font-size: 2.5rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .upload-panel h3 i {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-left">
+                <div class="logo">
+                    <i class="fas fa-grip"></i>
+                    <span>Gallery</span>
+                </div>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search...">
+                </div>
+            </div>
+            <div class="navbar-actions">
+                <button class="icon-btn" id="filterBtn" onclick="toggleFilterMenu()">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+                <button class="icon-btn" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <!-- User Menu -->
+                <div class="user-menu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userDisplayName">User</span>
+                        <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i>
+                    </button>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <button class="dropdown-item logout-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Filter Menu (hidden by default) -->
+    <div id="filterMenu" style="display: none; position: fixed; top: 70px; right: 20px; background: var(--bg-card); border-radius: 16px; padding: 1rem; box-shadow: var(--shadow-lg); z-index: 99; min-width: 150px;">
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <button class="filter-option" data-filter="all" style="padding: 0.5rem; text-align: left; background: none; border: none; cursor: pointer; color: var(--text-primary);"><i class="fas fa-th-large"></i> All</button>
+            <button class="filter-option" data-filter="image" style="padding: 0.5rem; text-align: left; background: none; border: none; cursor: pointer; color: var(--text-primary);"><i class="fas fa-image"></i> Images</button>
+            <button class="filter-option" data-filter="video" style="padding: 0.5rem; text-align: left; background: none; border: none; cursor: pointer; color: var(--text-primary);"><i class="fas fa-video"></i> Videos</button>
+            <button class="filter-option" data-filter="audio" style="padding: 0.5rem; text-align: left; background: none; border: none; cursor: pointer; color: var(--text-primary);"><i class="fas fa-music"></i> Audio</button>
+            <button class="filter-option" data-filter="text" style="padding: 0.5rem; text-align: left; background: none; border: none; cursor: pointer; color: var(--text-primary);"><i class="fas fa-file-alt"></i> Text</button>
+        </div>
+    </div>
+
+    <!-- Masonry Gallery Grid -->
+    <div class="masonry-grid" id="galleryGrid"></div>
+
+    <!-- FAB Upload Button -->
+    <div class="fab-upload" onclick="openUploadModal()">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="upload-modal">
+        <div class="upload-panel">
+            <h3><i class="fas fa-cloud-upload-alt"></i> Upload</h3>
+            
+            <div class="upload-tabs">
+                <button class="upload-tab active" onclick="switchTab('file-tab')">
+                    <i class="fas fa-image"></i> File
+                </button>
+                <button class="upload-tab" onclick="switchTab('text-tab')">
+                    <i class="fas fa-pen"></i> Text
+                </button>
+            </div>
+
+            <!-- File Tab -->
+            <div id="file-tab" class="tab-content active">
+                <div id="dragArea" class="drag-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop your file</p>
+                    <small>or click to browse</small>
+                    <input type="file" id="fileInput" style="display: none;" accept="image/*,video/*,audio/*">
+                </div>
+                <div id="filePreview" style="display: none;">
+                    <div class="file-preview-card">
+                        <i class="fas fa-file"></i>
+                        <div class="file-preview-info">
+                            <div id="fileName"></div>
+                            <small id="fileSize"></small>
+                        </div>
+                    </div>
+                    <button class="upload-button" onclick="uploadFile()">
+                        <i class="fas fa-upload"></i> Upload File
+                    </button>
+                    <button class="cancel-button" onclick="clearFilePreview()">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Text Tab -->
+            <div id="text-tab" class="tab-content">
+                <textarea id="textPost" rows="6" placeholder="Share your thoughts..."></textarea>
+                <button class="upload-button" onclick="uploadText()">
+                    <i class="fas fa-paper-plane"></i> Post Text
+                </button>
+            </div>
+
+            <button class="cancel-button" onclick="closeUploadModal()">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal for Full View -->
+    <div id="mediaModal" class="modal-full">
+        <div class="close-modal" onclick="closeMediaModal()"><i class="fas fa-times"></i></div>
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let allPosts = [];
+        let selectedFile = null;
+
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.querySelector('#themeToggle i').className = 'fas fa-sun';
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                document.querySelector('#themeToggle i').className = 'fas fa-moon';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                document.querySelector('#themeToggle i').className = 'fas fa-sun';
+            }
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        initTheme();
+
+        // User Menu Dropdown
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        userMenuBtn.addEventListener('click', () => {
+            dropdownMenu.classList.toggle('active');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-menu')) {
+                dropdownMenu.classList.remove('active');
+            }
+        });
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.upload-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.closest('.upload-tab').classList.add('active');
+        }
+
+        // Toast Notification
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${message}`;
+            toast.style.borderLeftColor = isError ? 'var(--error)' : 'var(--success)';
+            toast.style.display = 'flex';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Load Posts with Skeleton
+        async function loadPosts() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = '';
+            
+            // Show skeletons
+            for (let i = 0; i < 6; i++) {
+                grid.innerHTML += `
+                    <div class="skeleton-item">
+                        <div class="skeleton-media skeleton"></div>
+                        <div class="skeleton-footer">
+                            <div class="skeleton-text" style="width: 60%"></div>
+                            <div class="skeleton-text" style="width: 40%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            try {
+                const response = await fetch('/api/posts');
+                allPosts = await response.json();
+                renderGallery();
+            } catch (error) {
+                console.error('Error loading posts:', error);
+                grid.innerHTML = '<div style="text-align: center; padding: 3rem;"><i class="fas fa-exclamation-triangle"></i><p>Error loading posts</p></div>';
+            }
+        }
+
+        function renderGallery() {
+            let filtered = allPosts;
+            
+            // Apply filter
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(post => post.file_type === currentFilter);
+            }
+            
+            // Apply search
+            if (currentSearch) {
+                filtered = filtered.filter(post => 
+                    post.username.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                    (post.text_content && post.text_content.toLowerCase().includes(currentSearch.toLowerCase()))
+                );
+            }
+            
+            const grid = document.getElementById('galleryGrid');
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="text-align: center; padding: 3rem; column-span: all;"><i class="fas fa-folder-open"></i><p>No posts found</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = filtered.map(post => `
+                <div class="gallery-item" onclick="openMediaModal(${post.id})">
+                    <div class="media-wrapper">
+                        ${renderMediaContent(post)}
+                    </div>
+                    <div class="card-footer">
+                        <div class="user-info">
+                            <i class="fas fa-user-circle"></i>
+                            <span>${escapeHtml(post.username)}</span>
+                        </div>
+                        <div class="action-buttons">
+                            ${post.file_type !== 'text' ? `<button onclick="event.stopPropagation(); downloadMedia('${post.file_url}')"><i class="fas fa-download"></i></button>` : ''}
+                            <button class="delete-btn" onclick="event.stopPropagation(); deletePost(${post.id})"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMediaContent(post) {
+            if (post.file_type === 'image') {
+                return `<img src="${post.file_url}" alt="Image" loading="lazy">`;
+            } else if (post.file_type === 'video') {
+                return `
+                    <video src="${post.file_url}" muted preload="metadata"></video>
+                    <div class="play-badge"><i class="fas fa-play"></i> Video</div>
+                `;
+            } else if (post.file_type === 'audio') {
+                return `
+                    <div class="file-container">
+                        <i class="fas fa-music"></i>
+                        <p>Audio File</p>
+                        <audio controls style="margin-top: 0.5rem; width: 100%;" onclick="event.stopPropagation()">
+                            <source src="${post.file_url}">
+                        </audio>
+                    </div>
+                `;
+            } else if (post.file_type === 'text') {
+                return `
+                    <div class="text-preview">
+                        <i class="fas fa-quote-left"></i>
+                        <p>${escapeHtml(post.text_content.substring(0, 150))}${post.text_content.length > 150 ? '...' : ''}</p>
+                    </div>
+                `;
+            } else {
+                const fileName = post.file_url.split('/').pop();
+                return `
+                    <div class="file-container">
+                        <i class="fas fa-file-alt"></i>
+                        <p>${escapeHtml(fileName)}</p>
+                        <small>Click to view</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            renderGallery();
+        });
+
+        // Filter menu
+        function toggleFilterMenu() {
+            const menu = document.getElementById('filterMenu');
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        document.querySelectorAll('.filter-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                renderGallery();
+                toggleFilterMenu();
+            });
+        });
+
+        // Upload modal
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'flex';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+            clearFilePreview();
+            document.getElementById('textPost').value = '';
+        }
+
+        function clearFilePreview() {
+            document.getElementById('filePreview').style.display = 'none';
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+        }
+
+        // Drag & Drop
+        const dragArea = document.getElementById('dragArea');
+        const fileInput = document.getElementById('fileInput');
+
+        dragArea.addEventListener('click', () => fileInput.click());
+        dragArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dragArea.classList.add('drag-over');
+        });
+        dragArea.addEventListener('dragleave', () => dragArea.classList.remove('drag-over'));
+        dragArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragArea.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('filePreview').style.display = 'block';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) {
+                showToast('Please select a file', true);
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('type', 'file');
+            formData.append('file', selectedFile);
+            
+            try {
+                const response = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (response.ok) {
+                    showToast('File uploaded successfully!');
+                    closeUploadModal();
+                    loadPosts();
+                } else {
+                    showToast(data.error || 'Upload failed', true);
+                }
+            } catch (error) {
+                showToast('Upload failed', true);
+            }
+        }
+
+        async function uploadText() {
+            const text = document.getElementById('textPost').value.trim();
+            if (!text) {
+                showToast('Please enter text', true);
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('type', 'text');
+            formData.append('text', text);
+            
+            try {
+                const response = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (response.ok) {
+                    showToast('Text posted successfully!');
+                    closeUploadModal();
+                    loadPosts();
+                } else {
+                    showToast(data.error || 'Upload failed', true);
+                }
+            } catch (error) {
+                showToast('Upload failed', true);
+            }
+        }
+
+        // Modal functions
+        async function openMediaModal(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            
+            const modal = document.getElementById('mediaModal');
+            const content = document.getElementById('modalContent');
+            
+            if (post.file_type === 'image') {
+                content.innerHTML = `<img src="${post.file_url}" alt="Full view">`;
+            } else if (post.file_type === 'video') {
+                content.innerHTML = `<video src="${post.file_url}" controls autoplay></video>`;
+            } else if (post.file_type === 'audio') {
+                content.innerHTML = `<audio src="${post.file_url}" controls autoplay style="width: 80%; max-width: 400px;"></audio>`;
+            } else if (post.file_type === 'text') {
+                content.innerHTML = `
+                    <div style="background: var(--bg-card); padding: 2rem; border-radius: 20px; max-width: 500px; margin: 0 1rem;">
+                        <i class="fas fa-quote-left" style="font-size: 2rem; color: var(--accent);"></i>
+                        <p style="margin: 1rem 0; line-height: 1.6; color: var(--text-primary);">${escapeHtml(post.text_content)}</p>
+                        <small style="color: var(--text-secondary);"><i class="fas fa-user"></i> ${post.username}</small>
+                    </div>
+                `;
+            } else {
+                window.open(post.file_url, '_blank');
+                return;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeMediaModal() {
+            document.getElementById('mediaModal').style.display = 'none';
+            document.getElementById('modalContent').innerHTML = '';
+        }
+
+        async function deletePost(postId) {
+            if (!confirm('Delete this post?')) return;
+            
+            try {
+                const response = await fetch(`/api/posts/${postId}`, { method: 'DELETE' });
+                if (response.ok) {
+                    showToast('Post deleted');
+                    loadPosts();
+                } else {
+                    showToast('Delete failed', true);
+                }
+            } catch (error) {
+                showToast('Delete failed', true);
+            }
+        }
+
+        function downloadMedia(fileUrl) {
+            window.open(fileUrl, '_blank');
+        }
+
+        async function logout() {
+            if (!confirm('Are you sure you want to logout?')) return;
+            
+            try {
+                const response = await fetch('/api/logout', { method: 'POST' });
+                if (response.ok) {
+                    showToast('Logging out...');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 500);
+                } else {
+                    showToast('Logout failed', true);
+                }
+            } catch (error) {
+                showToast('Logout failed', true);
+                console.error('Logout error:', error);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Close modal on outside click
+        window.onclick = (event) => {
+            const modal = document.getElementById('mediaModal');
+            const uploadModal = document.getElementById('uploadModal');
+            if (event.target === modal) closeMediaModal();
+            if (event.target === uploadModal) closeUploadModal();
+        };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMediaModal();
+                closeUploadModal();
+                dropdownMenu.classList.remove('active');
+            }
+        });
+
+        // Initial load
+        loadPosts();
+    </script>
+</body>
+</html>

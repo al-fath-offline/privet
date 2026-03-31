@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Admin Panel - Private Gallery</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F5F7FA;
+            --bg-card: #FFFFFF;
+            --text-primary: #1A1A1A;
+            --text-secondary: #555555;
+            --text-muted: #888888;
+            --accent: #4F46E5;
+            --accent-hover: #4338CA;
+            --border: #E5E7EB;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --success: #22C55E;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+        
+        :root.dark {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-card: #111827;
+            --text-primary: #F9FAFB;
+            --text-secondary: #CBD5F5;
+            --text-muted: #94A3B8;
+            --accent: #6366F1;
+            --accent-hover: #818CF8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.5);
+            --success: #4ADE80;
+            --warning: #FBBF24;
+            --error: #F87171;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logo i {
+            background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .admin-badge {
+            background: var(--accent);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        
+        .icon-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .icon-btn:hover {
+            transform: translateY(-2px);
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        /* Stats Cards */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px var(--shadow);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat-icon i {
+            font-size: 1.8rem;
+            color: white;
+        }
+        
+        .stat-info {
+            flex: 1;
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        /* Sections */
+        .section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+        }
+        
+        .section-header h2 i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        
+        /* Form */
+        .user-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        
+        .input-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        
+        .user-form input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+        
+        .user-form input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, #7C3AED 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-danger {
+            background: var(--error);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-danger:hover {
+            transform: scale(1.05);
+            background: #dc2626;
+        }
+        
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .user-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .role-admin {
+            background: rgba(79, 70, 229, 0.2);
+            color: var(--accent);
+        }
+        
+        .role-user {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+        
+        .file-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            background: var(--bg-secondary);
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .message-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border-left: 3px solid var(--success);
+        }
+        
+        .message-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border-left: 3px solid var(--error);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .user-form {
+                flex-direction: column;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            th, td {
+                padding: 0.75rem;
+                font-size: 0.85rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-icon {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header-left {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .btn-primary {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .table-wrapper {
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section, .stat-card {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-crown"></i>
+                <span>Admin Panel</span>
+            </div>
+            <span class="admin-badge">
+                <i class="fas fa-shield-alt"></i>
+                Administrator
+            </span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <span>Dark</span>
+            </button>
+            <button class="icon-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users (Max 3)</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-images"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number" id="totalPosts">0</div>
+                    <div class="stat-label">Total Posts</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-user-plus"></i>
+                    Create New User
+                </h2>
+                <small style="color: var(--text-muted);">
+                    <i class="fas fa-info-circle"></i>
+                    Maximum 3 users total (including admin)
+                </small>
+            </div>
+            <div class="user-form">
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="newUsername" placeholder="Username">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="newPassword" placeholder="Password">
+                </div>
+                <button class="btn-primary" onclick="createUser()">
+                    <i class="fas fa-check-circle"></i>
+                    Create User
+                </button>
+            </div>
+            <div id="userMessage"></div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-users"></i>
+                    Registered Users
+                </h2>
+            </div>
+            <div class="table-wrapper">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> ID</th>
+                            <th><i class="fas fa-user"></i> Username</th>
+                            <th><i class="fas fa-tag"></i> Role</th>
+                            <th><i class="fas fa-calendar"></i> Created</th>
+                            <th><i class="fas fa-cog"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-photo-video"></i>
+                    All Posts
+                </h2>
+            </div>
+            <div class="table-wrapper">
+                <table id="postsTable">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> ID</th>
+                            <th><i class="fas fa-user"></i> User</th>
+                            <th><i class="fas fa-file-alt"></i> Type</th>
+                            <th><i class="fas fa-info-circle"></i> Content</th>
+                            <th><i class="fas fa-calendar"></i> Created</th>
+                            <th><i class="fas fa-cog"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                updateThemeIcon(true);
+            } else {
+                document.documentElement.classList.remove('dark');
+                updateThemeIcon(false);
+            }
+        }
+        
+        function updateThemeIcon(isDark) {
+            const toggleBtn = document.getElementById('themeToggle');
+            if (toggleBtn) {
+                if (isDark) {
+                    toggleBtn.innerHTML = '<i class="fas fa-sun"></i><span>Light</span>';
+                } else {
+                    toggleBtn.innerHTML = '<i class="fas fa-moon"></i><span>Dark</span>';
+                }
+            }
+        }
+        
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (isDark) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcon(false);
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcon(true);
+            }
+        }
+        
+        document.getElementById('themeToggle').addEventListener('click', toggleDarkMode);
+        
+        async function loadStats() {
+            try {
+                const usersRes = await fetch('/api/users');
+                const users = await usersRes.json();
+                document.getElementById('totalUsers').textContent = users.length;
+                
+                const postsRes = await fetch('/api/posts');
+                const posts = await postsRes.json();
+                document.getElementById('totalPosts').textContent = posts.length;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                
+                const tbody = document.querySelector('#usersTable tbody');
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><i class="fas fa-users"></i><br>No users found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = users.map(user => `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td><i class="fas fa-user-circle"></i> ${escapeHtml(user.username)}</td>
+                        <td>
+                            <span class="user-role ${user.role === 'admin' ? 'role-admin' : 'role-user'}">
+                                <i class="fas ${user.role === 'admin' ? 'fa-crown' : 'fa-user'}"></i>
+                                ${user.role === 'admin' ? 'Admin' : 'User'}
+                            </span>
+                        </td>
+                        <td><i class="fas fa-calendar-alt"></i> ${user.created_at || 'N/A'}</td>
+                        <td>
+                            ${user.role !== 'admin' ? `<button class="btn-danger" onclick="deleteUser(${user.id})"><i class="fas fa-trash"></i> Delete</button>` : '<span style="color: var(--text-muted);"><i class="fas fa-lock"></i> Protected</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+        
+        async function loadPosts() {
+            try {
+                const response = await fetch('/api/posts');
+                const posts = await response.json();
+                
+                const tbody = document.querySelector('#postsTable tbody');
+                if (posts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-folder-open"></i><br>No posts yet</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = posts.map(post => `
+                    <tr>
+                        <td>${post.id}</td>
+                        <td><i class="fas fa-user"></i> ${escapeHtml(post.username)}</td>
+                        <td>
+                            <span class="file-type-badge">
+                                ${getTypeIcon(post.file_type)} ${post.file_type}
+                            </span>
+                        </td>
+                        <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">
+                            ${post.file_type === 'text' ? escapeHtml(post.text_content.substring(0, 50)) : 
+                              `<i class="fas fa-file"></i> ${post.file_url ? post.file_url.split('/').pop() : 'N/A'}`}
+                        </td>
+                        <td><i class="fas fa-calendar-alt"></i> ${post.created_at || 'N/A'}</td>
+                        <td>
+                            <button class="btn-danger" onclick="deletePost(${post.id})">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading posts:', error);
+            }
+        }
+        
+        function getTypeIcon(type) {
+            const icons = {
+                'image': '<i class="fas fa-image"></i>',
+                'video': '<i class="fas fa-video"></i>',
+                'audio': '<i class="fas fa-music"></i>',
+                'text': '<i class="fas fa-file-alt"></i>',
+                'document': '<i class="fas fa-file-pdf"></i>',
+                'archive': '<i class="fas fa-file-archive"></i>',
+                'code': '<i class="fas fa-code"></i>',
+                'file': '<i class="fas fa-file"></i>'
+            };
+            return icons[type] || '<i class="fas fa-file"></i>';
+        }
+        
+        async function createUser() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const messageDiv = document.getElementById('userMessage');
+            
+            if (!username || !password) {
+                messageDiv.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Please enter username and password</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    messageDiv.innerHTML = `<div class="message message-success"><i class="fas fa-check-circle"></i> ${data.message}</div>`;
+                    document.getElementById('newUsername').value = '';
+                    document.getElementById('newPassword').value = '';
+                    loadUsers();
+                    loadStats();
+                    setTimeout(() => messageDiv.innerHTML = '', 3000);
+                } else {
+                    messageDiv.innerHTML = `<div class="message message-error"><i class="fas fa-exclamation-triangle"></i> ${data.error || 'Creation failed'}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="message message-error"><i class="fas fa-network-wired"></i> Network error</div>';
+            }
+        }
+        
+        async function deleteUser(userId) {
+            if (!confirm('⚠️ Delete this user? All their posts will also be permanently deleted.')) return;
+            
+            try {
+                const response = await fetch(`/api/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('✅ User deleted successfully');
+                    loadUsers();
+                    loadPosts();
+                    loadStats();
+                } else {
+                    const data = await response.json();
+                    alert('❌ ' + (data.error || 'Delete failed'));
+                }
+            } catch (error) {
+                alert('❌ Network error');
+            }
+        }
+        
+        async function deletePost(postId) {
+            if (!confirm('🗑️ Delete this post?')) return;
+            
+            try {
+                const response = await fetch(`/api/posts/${postId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('✅ Post deleted successfully');
+                    loadPosts();
+                    loadStats();
+                } else {
+                    const data = await response.json();
+                    alert('❌ ' + (data.error || 'Delete failed'));
+                }
+            } catch (error) {
+                alert('❌ Network error');
+            }
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/';
+        }
+        
+        // Initialize
+        initTheme();
+        loadStats();
+        loadUsers();
+        loadPosts();
+        
+        // Auto-refresh every 10 seconds
+        setInterval(() => {
+            loadStats();
+            loadPosts();
+        }, 10000);
+    </script>
+</body>
+</html>
